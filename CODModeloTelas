@@ -1,0 +1,839 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+void main() {
+  runApp(const QuimicaInterativaApp());
+}
+
+class QuimicaInterativaApp extends StatelessWidget {
+  const QuimicaInterativaApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Química Interativa',
+      theme: ThemeData(
+        primaryColor: const Color(0xFF1A237E),
+        colorScheme: const ColorScheme.light(
+          primary: Color(0xFF1A237E),
+          secondary: Color(0xFF42A5F5),
+        ),
+        appBarTheme: const AppBarTheme(
+          backgroundColor: Color(0xFF1A237E),
+          elevation: 0,
+          centerTitle: true,
+          systemOverlayStyle: SystemUiOverlayStyle.light,
+        ),
+      ),
+      debugShowCheckedModeBanner: false,
+      home: const HomeScreen(),
+    );
+  }
+}
+
+// MODELO DO ELEMENTO
+class Elemento {
+  final String simbolo;
+  final String nome;
+  final int numeroAtomico;
+  final double massaAtomica;
+  final String familia;
+  final int periodo;
+  final String configuracao;
+  final String estado;
+  final String cor;
+  final String categoria;
+
+  Elemento({
+    required this.simbolo,
+    required this.nome,
+    required this.numeroAtomico,
+    required this.massaAtomica,
+    required this.familia,
+    required this.periodo,
+    required this.configuracao,
+    required this.estado,
+    required this.cor,
+    required this.categoria,
+  });
+
+  static List<Elemento> getElementos() {
+    return [
+      Elemento(simbolo: 'H', nome: 'Hidrogênio', numeroAtomico: 1, massaAtomica: 1.008, familia: 'Não-metal', periodo: 1, configuracao: '1s¹', estado: 'Gasoso', cor: '#FFFFFF', categoria: 'Não-metal'),
+      Elemento(simbolo: 'He', nome: 'Hélio', numeroAtomico: 2, massaAtomica: 4.003, familia: 'Gás Nobre', periodo: 1, configuracao: '1s²', estado: 'Gasoso', cor: '#D4E6F1', categoria: 'Gás Nobre'),
+      Elemento(simbolo: 'Li', nome: 'Lítio', numeroAtomico: 3, massaAtomica: 6.941, familia: 'Metal Alcalino', periodo: 2, configuracao: '[He] 2s¹', estado: 'Sólido', cor: '#FADBD8', categoria: 'Metal'),
+      Elemento(simbolo: 'Be', nome: 'Berílio', numeroAtomico: 4, massaAtomica: 9.012, familia: 'Metal Alcalino Terroso', periodo: 2, configuracao: '[He] 2s²', estado: 'Sólido', cor: '#F5CBA7', categoria: 'Metal'),
+      Elemento(simbolo: 'B', nome: 'Boro', numeroAtomico: 5, massaAtomica: 10.81, familia: 'Semimetal', periodo: 2, configuracao: '[He] 2s² 2p¹', estado: 'Sólido', cor: '#A9CCE3', categoria: 'Semimetal'),
+      Elemento(simbolo: 'C', nome: 'Carbono', numeroAtomico: 6, massaAtomica: 12.011, familia: 'Não-metal', periodo: 2, configuracao: '[He] 2s² 2p²', estado: 'Sólido', cor: '#D5D8DC', categoria: 'Não-metal'),
+      Elemento(simbolo: 'N', nome: 'Nitrogênio', numeroAtomico: 7, massaAtomica: 14.007, familia: 'Não-metal', periodo: 2, configuracao: '[He] 2s² 2p³', estado: 'Gasoso', cor: '#AED6F1', categoria: 'Não-metal'),
+      Elemento(simbolo: 'O', nome: 'Oxigênio', numeroAtomico: 8, massaAtomica: 15.999, familia: 'Não-metal', periodo: 2, configuracao: '[He] 2s² 2p⁴', estado: 'Gasoso', cor: '#F1948A', categoria: 'Não-metal'),
+      Elemento(simbolo: 'F', nome: 'Flúor', numeroAtomico: 9, massaAtomica: 18.998, familia: 'Halogênio', periodo: 2, configuracao: '[He] 2s² 2p⁵', estado: 'Gasoso', cor: '#F9E79F', categoria: 'Halogênio'),
+      Elemento(simbolo: 'Ne', nome: 'Neônio', numeroAtomico: 10, massaAtomica: 20.180, familia: 'Gás Nobre', periodo: 2, configuracao: '[He] 2s² 2p⁶', estado: 'Gasoso', cor: '#D4E6F1', categoria: 'Gás Nobre'),
+      Elemento(simbolo: 'Na', nome: 'Sódio', numeroAtomico: 11, massaAtomica: 22.990, familia: 'Metal Alcalino', periodo: 3, configuracao: '[Ne] 3s¹', estado: 'Sólido', cor: '#FADBD8', categoria: 'Metal'),
+      Elemento(simbolo: 'Mg', nome: 'Magnésio', numeroAtomico: 12, massaAtomica: 24.305, familia: 'Metal Alcalino Terroso', periodo: 3, configuracao: '[Ne] 3s²', estado: 'Sólido', cor: '#F5CBA7', categoria: 'Metal'),
+      Elemento(simbolo: 'Al', nome: 'Alumínio', numeroAtomico: 13, massaAtomica: 26.982, familia: 'Metal', periodo: 3, configuracao: '[Ne] 3s² 3p¹', estado: 'Sólido', cor: '#D5F5E3', categoria: 'Metal'),
+      Elemento(simbolo: 'Si', nome: 'Silício', numeroAtomico: 14, massaAtomica: 28.085, familia: 'Semimetal', periodo: 3, configuracao: '[Ne] 3s² 3p²', estado: 'Sólido', cor: '#A9CCE3', categoria: 'Semimetal'),
+      Elemento(simbolo: 'P', nome: 'Fósforo', numeroAtomico: 15, massaAtomica: 30.974, familia: 'Não-metal', periodo: 3, configuracao: '[Ne] 3s² 3p³', estado: 'Sólido', cor: '#D5D8DC', categoria: 'Não-metal'),
+      Elemento(simbolo: 'S', nome: 'Enxofre', numeroAtomico: 16, massaAtomica: 32.065, familia: 'Não-metal', periodo: 3, configuracao: '[Ne] 3s² 3p⁴', estado: 'Sólido', cor: '#F9E79F', categoria: 'Não-metal'),
+      Elemento(simbolo: 'Cl', nome: 'Cloro', numeroAtomico: 17, massaAtomica: 35.453, familia: 'Halogênio', periodo: 3, configuracao: '[Ne] 3s² 3p⁵', estado: 'Gasoso', cor: '#F1948A', categoria: 'Halogênio'),
+      Elemento(simbolo: 'Ar', nome: 'Argônio', numeroAtomico: 18, massaAtomica: 39.948, familia: 'Gás Nobre', periodo: 3, configuracao: '[Ne] 3s² 3p⁶', estado: 'Gasoso', cor: '#D4E6F1', categoria: 'Gás Nobre'),
+      Elemento(simbolo: 'K', nome: 'Potássio', numeroAtomico: 19, massaAtomica: 39.098, familia: 'Metal Alcalino', periodo: 4, configuracao: '[Ar] 4s¹', estado: 'Sólido', cor: '#FADBD8', categoria: 'Metal'),
+      Elemento(simbolo: 'Ca', nome: 'Cálcio', numeroAtomico: 20, massaAtomica: 40.078, familia: 'Metal Alcalino Terroso', periodo: 4, configuracao: '[Ar] 4s²', estado: 'Sólido', cor: '#F5CBA7', categoria: 'Metal'),
+    ];
+  }
+}
+
+// TELA INICIAL
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  int _selectedIndex = 0;
+
+  final List<Widget> _screens = const [
+    HomeContent(),
+    TabelaPeriodicaScreen(),
+    QuizzesScreen(),
+    SimulacoesScreen(),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: _screens[_selectedIndex],
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: _selectedIndex,
+        onTap: (index) => setState(() => _selectedIndex = index),
+        type: BottomNavigationBarType.fixed,
+        backgroundColor: const Color(0xFF1A237E),
+        selectedItemColor: Colors.white,
+        unselectedItemColor: Colors.white70,
+        items: const [
+          BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Início'),
+          BottomNavigationBarItem(icon: Icon(Icons.table_chart), label: 'Tabela'),
+          BottomNavigationBarItem(icon: Icon(Icons.quiz), label: 'Quiz'),
+          BottomNavigationBarItem(icon: Icon(Icons.science), label: 'Simulações'),
+        ],
+      ),
+    );
+  }
+}
+
+class HomeContent extends StatelessWidget {
+  const HomeContent({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFF1A237E), Color(0xFF283593), Color(0xFF42A5F5)],
+        ),
+      ),
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 60,
+                    height: 60,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.2),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(Icons.science, color: Colors.white, size: 30),
+                  ),
+                  const SizedBox(width: 15),
+                  const Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Química Interativa',
+                        style: TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
+                      Text(
+                        'Aprenda Química de forma gratuita',
+                        style: TextStyle(fontSize: 14, color: Colors.white70),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+              const SizedBox(height: 40),
+              const Text(
+                'O que você quer estudar?',
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.white,
+                ),
+              ),
+              const SizedBox(height: 20),
+              _buildMenuCard(
+                icon: Icons.table_chart,
+                title: 'Tabela Periódica',
+                subtitle: 'Explore todos os elementos',
+                color: Colors.blue,
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const TabelaPeriodicaScreen()),
+                  );
+                },
+              ),
+              const SizedBox(height: 15),
+              _buildMenuCard(
+                icon: Icons.quiz,
+                title: 'Quizzes Interativos',
+                subtitle: 'Teste seus conhecimentos',
+                color: Colors.red,
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const QuizzesScreen()),
+                  );
+                },
+              ),
+              const SizedBox(height: 15),
+              _buildMenuCard(
+                icon: Icons.science,
+                title: 'Simulações',
+                subtitle: 'Visualize conceitos na prática',
+                color: Colors.green,
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const SimulacoesScreen()),
+                  );
+                },
+              ),
+              const Spacer(),
+              Center(
+                child: const Text(
+                  '⚡ Gratuito • Sem anúncios • Para todos',
+                  style: TextStyle(color: Colors.white70, fontSize: 12),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMenuCard({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(15),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.1),
+              blurRadius: 10,
+              offset: const Offset(0, 5),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 50,
+              height: 50,
+              decoration: BoxDecoration(
+                color: color.withOpacity(0.2),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(icon, color: color, size: 25),
+            ),
+            const SizedBox(width: 15),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF1A237E),
+                    ),
+                  ),
+                  Text(
+                    subtitle,
+                    style: TextStyle(fontSize: 14, color: Colors.grey[600]),
+                  ),
+                ],
+              ),
+            ),
+            Icon(Icons.arrow_forward_ios, color: Colors.grey[400], size: 16),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// TABELA PERIÓDICA
+class TabelaPeriodicaScreen extends StatefulWidget {
+  const TabelaPeriodicaScreen({super.key});
+
+  @override
+  State<TabelaPeriodicaScreen> createState() => _TabelaPeriodicaScreenState();
+}
+
+class _TabelaPeriodicaScreenState extends State<TabelaPeriodicaScreen> {
+  List<Elemento> elementos = Elemento.getElementos();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Tabela Periódica'),
+        backgroundColor: const Color(0xFF1A237E),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(8.0),
+        child: GridView.builder(
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 5,
+            crossAxisSpacing: 4,
+            mainAxisSpacing: 4,
+            childAspectRatio: 0.9,
+          ),
+          itemCount: elementos.length,
+          itemBuilder: (context, index) {
+            final elemento = elementos[index];
+            return GestureDetector(
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => DetalhesElementoScreen(elemento: elemento),
+                  ),
+                );
+              },
+              child: Container(
+                decoration: BoxDecoration(
+                  color: _getCategoriaCor(elemento.categoria).withOpacity(0.3),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color: _getCategoriaCor(elemento.categoria),
+                    width: 2,
+                  ),
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      elemento.simbolo,
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF1A237E),
+                      ),
+                    ),
+                    Text(
+                      elemento.numeroAtomico.toString(),
+                      style: const TextStyle(fontSize: 10, color: Colors.grey),
+                    ),
+                    Text(
+                      elemento.nome,
+                      style: const TextStyle(fontSize: 8, color: Colors.grey),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Color _getCategoriaCor(String categoria) {
+    switch (categoria) {
+      case 'Metal':
+        return const Color(0xFFFADBD8);
+      case 'Não-metal':
+        return const Color(0xFFD5D8DC);
+      case 'Gás Nobre':
+        return const Color(0xFFD4E6F1);
+      case 'Halogênio':
+        return const Color(0xFFF9E79F);
+      case 'Semimetal':
+        return const Color(0xFFA9CCE3);
+      default:
+        return Colors.grey;
+    }
+  }
+}
+
+// DETALHES DO ELEMENTO
+class DetalhesElementoScreen extends StatelessWidget {
+  final Elemento elemento;
+
+  const DetalhesElementoScreen({super.key, required this.elemento});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('${elemento.simbolo} - ${elemento.nome}'),
+        backgroundColor: const Color(0xFF1A237E),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: const Color(0xFF1A237E).withOpacity(0.1),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 80,
+                    height: 80,
+                    decoration: const BoxDecoration(
+                      color: Color(0xFF1A237E),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Center(
+                      child: Text(
+                        elemento.simbolo,
+                        style: const TextStyle(
+                          fontSize: 30,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 20),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildInfoRow('Nome', elemento.nome),
+                        _buildInfoRow('Nº Atômico', elemento.numeroAtomico.toString()),
+                        _buildInfoRow('Massa', '${elemento.massaAtomica} u'),
+                        _buildInfoRow('Família', elemento.familia),
+                        _buildInfoRow('Período', elemento.periodo.toString()),
+                        _buildInfoRow('Estado', elemento.estado),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.grey[50],
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: Colors.grey[300]!),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Configuração Eletrônica',
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                  ),
+                  const SizedBox(height: 5),
+                  Text(elemento.configuracao),
+                  const SizedBox(height: 15),
+                  const Text(
+                    'Curiosidades',
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                  ),
+                  const SizedBox(height: 5),
+                  const Text('• Elemento essencial para diversas aplicações'),
+                  const Text('• Descoberto por cientistas renomados'),
+                  const Text('• Presente em várias áreas da ciência'),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildInfoRow(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Row(
+        children: [
+          Text(
+            '$label: ',
+            style: const TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 13,
+              color: Color(0xFF1A237E),
+            ),
+          ),
+          Text(value, style: const TextStyle(fontSize: 13)),
+        ],
+      ),
+    );
+  }
+}
+
+// QUIZZES
+class QuizzesScreen extends StatelessWidget {
+  const QuizzesScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Quizzes Interativos'),
+        backgroundColor: const Color(0xFF1A237E),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Teste seus conhecimentos',
+              style: TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF1A237E),
+              ),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Complete os quizzes e avalie seu aprendizado',
+              style: TextStyle(fontSize: 14, color: Colors.grey),
+            ),
+            const SizedBox(height: 20),
+            _buildQuizCard(
+              title: 'Símbolos Químicos',
+              description: 'Identifique os símbolos dos elementos',
+              dificuldade: 'Fácil',
+              perguntas: 10,
+              color: Colors.green,
+            ),
+            const SizedBox(height: 12),
+            _buildQuizCard(
+              title: 'Famílias da Tabela',
+              description: 'Classifique os elementos por família',
+              dificuldade: 'Médio',
+              perguntas: 8,
+              color: Colors.orange,
+            ),
+            const SizedBox(height: 12),
+            _buildQuizCard(
+              title: 'Propriedades Periódicas',
+              description: 'Questões sobre propriedades dos elementos',
+              dificuldade: 'Difícil',
+              perguntas: 12,
+              color: Colors.red,
+            ),
+            const Spacer(),
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: const Color(0xFF1A237E).withOpacity(0.1),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: const Row(
+                children: [
+                  Icon(Icons.check_circle, color: Colors.green),
+                  SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Progresso',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF1A237E),
+                          ),
+                        ),
+                        SizedBox(height: 4),
+                        LinearProgressIndicator(
+                          value: 0.3,
+                          backgroundColor: Colors.grey,
+                          color: Color(0xFF1A237E),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Text('3/12', style: TextStyle(fontWeight: FontWeight.bold)),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildQuizCard({
+    required String title,
+    required String description,
+    required String dificuldade,
+    required int perguntas,
+    required Color color,
+  }) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(15),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 8,
+            offset: const Offset(0, 4),
+          ),
+        ],
+        border: Border.all(color: Colors.grey[200]!),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 50,
+            height: 50,
+            decoration: BoxDecoration(
+              color: color.withOpacity(0.2),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(Icons.quiz, color: color, size: 24),
+          ),
+          const SizedBox(width: 15),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF1A237E),
+                  ),
+                ),
+                Text(
+                  description,
+                  style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                ),
+                Row(
+                  children: [
+                    Icon(Icons.star, color: Colors.amber, size: 14),
+                    const SizedBox(width: 4),
+                    Text(
+                      '$perguntas perguntas',
+                      style: TextStyle(fontSize: 11, color: Colors.grey[500]),
+                    ),
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: color.withOpacity(0.2),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        dificuldade,
+                        style: TextStyle(fontSize: 10, color: color, fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          Icon(Icons.arrow_forward_ios, color: Colors.grey[400], size: 16),
+        ],
+      ),
+    );
+  }
+}
+
+// SIMULAÇÕES
+class SimulacoesScreen extends StatelessWidget {
+  const SimulacoesScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Simulações'),
+        backgroundColor: const Color(0xFF1A237E),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Simulações Interativas',
+              style: TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF1A237E),
+              ),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Visualize conceitos químicos na prática',
+              style: TextStyle(fontSize: 14, color: Colors.grey),
+            ),
+            const SizedBox(height: 20),
+            _buildSimulationCard(
+              icon: Icons.table_chart,
+              title: 'Organização da Tabela',
+              description: 'Animação mostrando a criação da tabela periódica',
+              color: Colors.blue,
+            ),
+            const SizedBox(height: 12),
+            _buildSimulationCard(
+              icon: Icons.bubble_chart,
+              title: 'Ligação Iônica',
+              description: 'Simulação interativa de ligações iônicas',
+              color: Colors.green,
+            ),
+            const SizedBox(height: 12),
+            _buildSimulationCard(
+              icon: Icons.straighten,
+              title: 'Raio Atômico',
+              description: 'Comparação visual do tamanho dos átomos',
+              color: Colors.orange,
+            ),
+            const SizedBox(height: 12),
+            _buildSimulationCard(
+              icon: Icons.play_circle_filled,
+              title: 'Vídeo: História da Tabela',
+              description: 'Documentário sobre a evolução da tabela',
+              color: Colors.red,
+            ),
+            const Spacer(),
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.blue[50],
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: Colors.blue[200]!),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.lightbulb, color: Colors.blue[700]),
+                  const SizedBox(width: 12),
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Dica:',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.blue,
+                          ),
+                        ),
+                        Text(
+                          'Use as simulações para entender melhor os conceitos teóricos',
+                          style: TextStyle(fontSize: 12, color: Colors.blue),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSimulationCard({
+    required IconData icon,
+    required String title,
+    required String description,
+    required Color color,
+  }) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(15),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 8,
+            offset: const Offset(0, 4),
+          ),
+        ],
+        border: Border.all(color: Colors.grey[200]!),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 50,
+            height: 50,
+            decoration: BoxDecoration(
+              color: color.withOpacity(0.2),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(icon, color: color, size: 24),
+          ),
+          const SizedBox(width: 15),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF1A237E),
+                  ),
+                ),
+                Text(
+                  description,
+                  style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                ),
+              ],
+            ),
+          ),
+          Icon(Icons.play_circle, color: color, size: 30),
+        ],
+      ),
+    );
+  }
+}

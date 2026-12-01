@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # quimicaapp
 
 A new Flutter project.
@@ -15,3 +16,7 @@ A few resources to get you started if this is your first Flutter project:
 For help getting started with Flutter development, view the
 [online documentation](https://docs.flutter.dev/), which offers tutorials,
 samples, guidance on mobile development, and a full API reference.
+=======
+# QUIMICA-INTERATIVA
+Aplicativo educacional de Química Inorgânica com Tabela Periódica Interativa
+>>>>>>> de1a10c60e24008e8a44633283e175d9afdbee64
